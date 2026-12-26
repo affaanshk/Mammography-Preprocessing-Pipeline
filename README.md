@@ -1,166 +1,72 @@
 # Mammography Preprocessing Pipeline
-![Python](https://img.shields.io/badge/Python-3.x-blue)
 
-![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-red)
+A modular research implementation for mammography image preparation, including pectoral-region suppression, acquisition-artifact suppression, boundary blending and intensity normalization.
 
-![Medical%20AI](https://img.shields.io/badge/Medical-AI-success)
+## Research context
 
-![Research](https://img.shields.io/badge/Status-Research-important)
+Developed in the context of a research internship in Medical Image Analysis and Deep Learning. The repository contains image-processing code and a model-backed pectoral suppression component. It is a research workflow, not a clinically validated diagnostic system.
 
-A modular mammography preprocessing framework for artifact suppression, pectoral muscle segmentation, and image standardization designed to improve the reliability of downstream deep learning models for breast cancer analysis.
+## Related research repositories
 
-## 🔬 Research Context
-This repository contains a modular preprocessing framework developed during a one-year research internship in Medical Image Analysis & Deep Learning focused on mammography analysis.
+- [Mammography-Pectoral-Segmentation-U-Net](https://github.com/affaanshk/Mammography-Pectoral-Segmentation-U-Net)
+- [AF-ViT-MAGNet-Breast-Cancer-Classification](https://github.com/affaanshk/AF-ViT-MAGNet-Breast-Cancer-Classification)
+- [BCR-Research overview](https://github.com/affaanshk/BCR-Research)
 
-## 📚 Related Research Repositories
+## Pipeline
 
-This repository represents the preprocessing stage of a larger mammography AI research pipeline.
-
-- 🔹 **Mammography-Preprocessing-Pipeline** *(Current Repository)*
-- 🔹 [Mammography-Pectoral-Segmentation-U-Net](https://github.com/affaanshk/Mammography-Pectoral-Segmentation-U-Net)
-- 🔹 [AF-ViT-MAGNet-Breast-Cancer-Classification](https://github.com/affaanshk/AF-ViT-MAGNet-Breast-Cancer-Classification)
-
-  ## 🧬 Mammography AI Research Suite
-
-```text
-├── 📦 Mammography-Preprocessing-Pipeline
-│      Data preparation & normalization
-│
-├── 📦 Mammography-Pectoral-Segmentation-U-Net
-│      Anatomical segmentation
-│
-└── 📦 AF-ViT-MAGNet-Breast-Cancer-Classification
-       BI-RADS prediction & benchmarking
-```
-
-
-- 
-## 🏗️ Overall Research Pipeline
 ```mermaid
 flowchart TD
-    A[Raw Mammogram] --> B[Artifact Removal]
-    B --> C[Pectoral Muscle Segmentation]
-    C --> D[Image Normalization]
-    D --> E[AF-ViT-MAGNet Classification]
-    E --> F[BI-RADS Prediction]
+    A[Input Mammogram] --> B[Pectoral Segmentation]
+    B --> C[Pectoral Suppression]
+    C --> D[Artifact Suppression]
+    D --> E[Boundary Blending]
+    E --> F[Intensity Normalization]
+    F --> G[Processed Image]
 ```
-This repository implements the preprocessing stage of the complete mammography AI workflow. TThe preprocessing pipeline integrates artifact removal, pectoral muscle segmentation, and image normalization to generate standardized mammograms for downstream breast cancer classification using AF-ViT-MAGNet.
 
-## 🚀 Key Engineering Features
-* **Deep Learning-Based Pectoral Muscle Segmentation:** Utilizing a U-Net architecture integrated with a ResNet18 encoder to identify and isolate the pectoral muscle wall.
-* **Traditional Computer Vision Blending:** Implementation of mathematical distance transforms, Gaussian blurring, and morphological opening/closing operations to feather tissue edges smoothly into background space.
-* **Reproducible Normalization Engine:** Multi-stage min-max contrast stretching, background heuristic calculation, and single-channel intensity scaling.
+## Engineering components
 
-## 📂 Repository Layout
-* `pipeline.py`: Main integration module structuring the unified execution sequence.
-* `artifact_removal.py`: Implements pixel boundary cleanup and distance mapping suppression.
-* `pectoral_suppression.py`: Handles deep-learning inference configurations and post-prediction mask processing.
-* `mask_blending.py`: Isolates spatial feathering algorithms and matrix weight vectors.
-* `normalization.py`: Manages resolution resizing, intensity mapping, and grayscale transformations.
-* `utils.py`: Modular visualization subroutines, comparison matrix utilities, and panel configurations.
+- **Pectoral suppression:** U-Net with a ResNet-18 encoder; expects a compatible three-class segmentation checkpoint.
+- **Artifact suppression:** Uses the predicted class mask and distance-transform/Gaussian smoothing operations.
+- **Boundary blending:** Morphological cleanup and Gaussian feathering of a foreground/background mask.
+- **Normalization:** Standardizes output intensity values.
 
-## 🛠️ Usage
+## Repository layout
+
+```text
+src/
+├── pipeline.py
+├── pectoral_suppression.py
+├── mask_blending.py
+├── normalization.py
+└── utils.py
+```
+
+## Usage
+
+Run from the repository root. Install dependencies from `requirements.txt`, then use:
+
 ```python
-from pipeline import MammographyPreprocessingPipeline
+from src.pipeline import MammographyPreprocessingPipeline
 
-# Initialize pipeline with model weights path
-pipeline = MammographyPreprocessingPipeline(weights_path="path/to/weights.pth")
-
-# Process single mammogram file
-cleaned_tissue = pipeline.preprocess_image("sample_mammogram.png")
+pipeline = MammographyPreprocessingPipeline(
+    weights_path="path/to/compatible_segmentation_checkpoint.pth"
+)
+processed_image = pipeline.preprocess_image("path/to/mammogram.png")
 ```
 
-## 🛠️ Technologies
+The checkpoint is not included. The model loader uses strict state-dictionary matching; checkpoints produced by a different architecture will be rejected rather than partially loaded. Input image dimensions are preserved in the returned processed image.
 
-### Programming
-- Python
+## Technologies
 
-### Deep Learning
-- PyTorch
-- Torchvision
-- timm (PyTorch Image Models)
+Python, PyTorch, Torchvision, OpenCV, NumPy, SciPy, Pillow, scikit-learn and Pandas.
 
-### Computer Vision & Image Processing
-- OpenCV
-- Pillow (PIL)
-- NumPy
-- SciPy
-- Matplotlib
+## Limitations
 
-### Machine Learning & Data Analysis
-- scikit-learn
-- Pandas
+- Model weights and source datasets are not distributed in this repository.
+- Results depend on the provenance, preprocessing and compatibility of the supplied checkpoint.
+- The pipeline is an experimental research implementation and is not intended for clinical decision-making.
 
-### Deep Learning Models
-- U-Net
-- ResNet18
-- ResNet50
-- Vision Transformer (ViT-B/16)
-- DeiT-Tiny
-- Swin Transformer
-- ConvNeXt-Tiny
-- EfficientNet-B3
-- MLP-Mixer
-- CNN
+## License
 
-### Medical Image Processing
-- Mammography Preprocessing
-- Medical Image Segmentation
-- Pectoral Muscle Segmentation
-- Breast Cancer Classification
-- BI-RADS-aligned Classification
-
-### Annotation & Dataset Preparation
-- LabelMe
-- Manual Polygon Annotation
-- Mask Generation
-- Dataset Curation
-- Mini-DDSM
-
-### Image Processing Techniques
-- Morphological Operations
-- Distance Transform
-- Gaussian Blur
-- Mask Feathering
-- Image Normalization
-- Histogram-based Intensity Scaling
-- Thresholding
-
-### Development Tools
-- Kaggle Notebooks
-- Git
-- GitHub
-- Jupyter Notebook
-
-## 💡 Concepts Demonstrated
-
-- Image Preprocessing Pipelines
-- Medical Image Analysis
-- Semantic Segmentation
-- Transfer Learning
-- Vision Transformers
-- Feature Engineering
-- Deep Learning Inference
-- Computer Vision
-- Data Augmentation
-- Model Benchmarking
-- Reproducible Research
-
-  
-## 🎯 Primary Objectives
-
-- Remove acquisition artifacts
-- Suppress pectoral muscle regions
-- Standardize mammogram intensity
-- Produce reproducible preprocessing pipelines
-- Prepare mammograms for downstream deep learning models
-
-## 📚 Citation
-
-The associated research manuscript is currently under review.
-
-Citation details will be added upon publication.
-
-## 📄 License
-
-This project is released under the MIT License.
+MIT License. See [LICENSE](LICENSE).
